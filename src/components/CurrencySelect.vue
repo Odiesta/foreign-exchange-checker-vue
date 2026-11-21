@@ -28,7 +28,7 @@ const getFlagUrl = (imageCode: string) => {
         />{{ modelValue
         }}<img
           src="`@/assets/images/icon-chevron-down.svg`"
-          alt="US Flag"
+          alt="Down Icon"
           class="w-5 h-5 rounded-full"
         />
       </ListboxButton>
