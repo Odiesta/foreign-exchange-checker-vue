@@ -3,6 +3,8 @@ import { ref, watch, onMounted } from 'vue'
 import CurrencyInput from './components/CurrencyInput.vue'
 import CurrencySelect from './components/CurrencySelect.vue'
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
+import type { RateHistoryType } from './types/RateHistoryType'
+import RateChart from './components/RateChart.vue'
 
 const fromCurrency = ref('USD')
 const sendAmount = ref('1000')
@@ -11,6 +13,7 @@ const receiveAmount = ref('900')
 
 const currentRate = ref(1)
 const isLoading = ref(false)
+const rateHistories = ref<RateHistoryType[]>([])
 
 const getRates = async (base: string, target: string) => {
   if (base === target) {
@@ -24,6 +27,22 @@ const getRates = async (base: string, target: string) => {
     if (!res.ok) throw new Error('Failed to fetch rates')
     const data = await res.json()
     currentRate.value = data.rate
+  } catch (error) {
+    console.error(error)
+  } finally {
+    isLoading.value = true
+  }
+}
+
+const getRateHistory = async (from: string, to: string) => {
+  try {
+    isLoading.value = false
+    const res = await fetch(
+      `https://api.frankfurter.dev/v2/rates?base=${fromCurrency.value}&quotes=${toCurrency.value}&from=${from}&to=${to}`,
+    )
+    if (!res.ok) throw new Error('Failed to fetch rates')
+    const data = await res.json()
+    rateHistories.value = data.rates as RateHistoryType[]
   } catch (error) {
     console.error(error)
   } finally {
@@ -202,13 +221,15 @@ const selectedDetail = ref(details[0])
       </section>
 
       <section aria-labelledby="details" class="text-neutral-50 mt-10">
-        <Listbox as="div" v-model="selectedDetail" class="p-4 bg-neutral-700 border-neutral-400 border rounded-2xl">
-          <ListboxButton class="flex justify-between w-full text-base">{{ selectedDetail }}
-            <img
-                src="`@/assets/images/icon-chevron-down.svg`"
-                alt="Down Icon" class="w-5"
-              />
-            </ListboxButton>
+        <Listbox
+          as="div"
+          v-model="selectedDetail"
+          class="p-4 bg-neutral-700 border-neutral-400 border rounded-2xl"
+        >
+          <ListboxButton class="flex justify-between w-full text-base"
+            >{{ selectedDetail }}
+            <img src="`@/assets/images/icon-chevron-down.svg`" alt="Down Icon" class="w-5" />
+          </ListboxButton>
           <ListboxOptions>
             <ListboxOption v-for="detail in details" :key="detail" :value="detail">
               {{ detail }}
@@ -219,19 +240,27 @@ const selectedDetail = ref(details[0])
 
       <section aria-labelledby="history" class="mt-4">
         <div class="grid grid-cols-2 gap-2.5">
-          <div class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4">
+          <div
+            class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
+          >
             <p class="text-neutral-50 opacity-70 text-sm">OPEN</p>
             <p class="text-neutral-50 text-xl">0.8516</p>
           </div>
-          <div class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4">
+          <div
+            class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
+          >
             <p class="text-neutral-50 opacity-70 text-sm">LAST</p>
             <p class="text-neutral-50 text-xl">0.8530</p>
           </div>
-          <div class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4">
+          <div
+            class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
+          >
             <p class="text-neutral-50 opacity-70 text-sm">CHANGE</p>
             <p class="text-green-500 text-xl">+0.0014</p>
           </div>
-          <div class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4">
+          <div
+            class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
+          >
             <p class="text-neutral-50 opacity-70 text-sm">% CHANGE</p>
             <p class="text-green-500 text-xl">▲ +0.16%</p>
           </div>
@@ -247,8 +276,7 @@ const selectedDetail = ref(details[0])
         </div>
 
         <div class="mt-4 text-neutral-50">
-          <p>CHART</p>
-          <div></div>
+          <RateChart :base="fromCurrency" :quotes="toCurrency" />
         </div>
       </section>
     </main>
