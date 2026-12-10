@@ -15,6 +15,9 @@ const currentRate = ref(1)
 const isLoading = ref(false)
 const rateHistories = ref<RateHistoryType[]>([])
 
+const ranges = ['1D', '1W', '1M', '3M', '6M', '1Y', '5Y']
+const selectedRange = ref('1M')
+
 const getRates = async (base: string, target: string) => {
   if (base === target) {
     currentRate.value = 1
@@ -42,7 +45,7 @@ const getRateHistory = async (from: string, to: string) => {
     )
     if (!res.ok) throw new Error('Failed to fetch rates')
     const data = await res.json()
-    rateHistories.value = data.rates as RateHistoryType[]
+    rateHistories.value = data as RateHistoryType[]
   } catch (error) {
     console.error(error)
   } finally {
@@ -267,16 +270,20 @@ const selectedDetail = ref(details[0])
         </div>
 
         <div class="flex mt-5 text-neutral-200 bg-neutral-700 rounded-xl w-9/10">
-          <div class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl">1D</div>
-          <div class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl">1W</div>
-          <div class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl">1M</div>
-          <div class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl">3M</div>
-          <div class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl">1Y</div>
-          <div class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl">5Y</div>
+          <button
+            v-for="range in ranges"
+            :key="range"
+            type="button"
+            class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl"
+            @click="selectedRange = range"
+            :class="{ 'bg-neutral-500': selectedRange === range }"
+          >
+            {{ range }}
+          </button>
         </div>
 
         <div class="mt-4 text-neutral-50">
-          <RateChart :base="fromCurrency" :quotes="toCurrency" />
+          <RateChart :base="fromCurrency" :quotes="toCurrency" :selectedRange="selectedRange" />
         </div>
       </section>
     </main>

@@ -34,13 +34,11 @@ interface FrankfurterRateItem {
   rate: number
 }
 
-const props = defineProps(['base', 'quotes'])
+const props = defineProps(['base', 'quotes', 'selectedRange'])
 
-const createUrlRates = (base: string, quotes: string): string => {
-  return `https://api.frankfurter.dev/v2/rates?base=${base}&quotes=${quotes}&from=2026-11-01&to=2026-12-01`
+const createUrlRates = (base: string, quotes: string, from: string, to: string): string => {
+  return `https://api.frankfurter.dev/v2/rates?base=${base}&quotes=${quotes}&from=${from}&to=${to}`
 }
-
-const API_URL = createUrlRates(props.base, props.quotes)
 
 const series = ref<FrankfurterRateItem[]>([])
 const isLoading = ref(true)
@@ -54,6 +52,41 @@ const formatShortDate = (isoDate: string): string => {
     day: 'numeric',
     timeZone: 'UTC',
   })
+}
+
+const getDateRange = (range: string) => {
+  const to = new Date()
+  const from = new Date()
+
+  switch (range) {
+    case '1D':
+      from.setDate(from.getDate() - 1)
+      break
+    case '1W':
+      from.setDate(from.getDate() - 7)
+      break
+    case '1M':
+      from.setMonth(from.getMonth() - 1)
+      break
+    case '3M':
+      from.setMonth(from.getMonth() - 3)
+      break
+    case '6M':
+      from.setMonth(from.getMonth() - 6)
+      break
+    case '1Y':
+      from.setFullYear(from.getFullYear() - 1)
+      break
+    case '5Y':
+      from.setFullYear(from.getFullYear() - 5)
+      break
+    default:
+      break
+  }
+  return {
+    from: from.toISOString().slice(0, 10),
+    to: to.toISOString().slice(0, 10),
+  }
 }
 
 const latestRateText = computed(() => {
@@ -194,11 +227,12 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
   }
 })
 
-const fetchRates = async (base: string, quotes: string) => {
+const fetchRates = async (base: string, quotes: string, range: string) => {
   try {
     isLoading.value = true
     errorMsg.value = null
-    const url = createUrlRates(base, quotes)
+    const { from, to } = getDateRange(range)
+    const url = createUrlRates(base, quotes, from, to)
     const res = await fetch(url)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const rawData: FrankfurterRateItem[] = await res.json()
@@ -214,8 +248,8 @@ const fetchRates = async (base: string, quotes: string) => {
 }
 
 watch(
-  () => [props.base, props.quotes],
-  ([newBase, newQuotes]) => fetchRates(newBase, newQuotes),
+  () => [props.base, props.quotes, props.selectedRange],
+  ([newBase, newQuotes, newRange]) => fetchRates(newBase, newQuotes, newRange),
   { immediate: true },
 )
 </script>
