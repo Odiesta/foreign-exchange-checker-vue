@@ -185,7 +185,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
         displayColors: false,
         callbacks: {
           title: (items) => formatShortDate(String(items[0]?.label)),
-          label: (item) => `1 USD = ${Number(item.raw).toFixed(4)} EUR`,
+          label: (item) => `1 ${props.base} = ${Number(item.raw).toFixed(4)} ${props.quotes}`,
         },
       },
     },
