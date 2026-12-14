@@ -15,6 +15,7 @@ import {
   type ChartOptions,
   type ScriptableContext,
 } from 'chart.js'
+import type { RateStatsType } from '@/types/RateStatsType'
 
 ChartJS.register(
   CategoryScale,
@@ -43,6 +44,16 @@ const createUrlRates = (base: string, quotes: string, from: string, to: string):
 const series = ref<FrankfurterRateItem[]>([])
 const isLoading = ref(true)
 const errorMsg = ref<string | null>(null)
+const stats = computed<RateStatsType>(() => {
+  const open = series.value[0]?.rate ?? 0
+  const last = series.value[series.value.length - 1]?.rate ?? 0
+  const change = last - open
+  const percentChange = open === 0 ? 0 : ((last - open) / open) * 100
+
+  return { open, last, change, percentChange }
+})
+
+const emit = defineEmits<{ statsUpdated: [stats: RateStatsType] }>()
 
 const formatShortDate = (isoDate: string): string => {
   const [year, month, day] = isoDate.split('-').map(Number)
@@ -173,7 +184,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
         padding: 10,
         displayColors: false,
         callbacks: {
-          title: (items) => formatShortDate(String(items[0].label)),
+          title: (items) => formatShortDate(String(items[0]?.label)),
           label: (item) => `1 USD = ${Number(item.raw).toFixed(4)} EUR`,
         },
       },
@@ -252,6 +263,8 @@ watch(
   ([newBase, newQuotes, newRange]) => fetchRates(newBase, newQuotes, newRange),
   { immediate: true },
 )
+
+watch(stats, (newStats) => emit('statsUpdated', newStats), { immediate: true })
 </script>
 
 <template>

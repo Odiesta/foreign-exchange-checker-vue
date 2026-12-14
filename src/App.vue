@@ -5,6 +5,7 @@ import CurrencySelect from './components/CurrencySelect.vue'
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
 import type { RateHistoryType } from './types/RateHistoryType'
 import RateChart from './components/RateChart.vue'
+import type { RateStatsType } from './types/RateStatsType'
 
 const fromCurrency = ref('USD')
 const sendAmount = ref('1000')
@@ -17,6 +18,8 @@ const rateHistories = ref<RateHistoryType[]>([])
 
 const ranges = ['1D', '1W', '1M', '3M', '6M', '1Y', '5Y']
 const selectedRange = ref('1M')
+
+const rateStats = ref<RateStatsType | null>(null)
 
 const getRates = async (base: string, target: string) => {
   if (base === target) {
@@ -247,25 +250,36 @@ const selectedDetail = ref(details[0])
             class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
           >
             <p class="text-neutral-50 opacity-70 text-sm">OPEN</p>
-            <p class="text-neutral-50 text-xl">0.8516</p>
+            <p class="text-neutral-50 text-xl">{{ rateStats?.open.toFixed(4) }}</p>
           </div>
           <div
             class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
           >
             <p class="text-neutral-50 opacity-70 text-sm">LAST</p>
-            <p class="text-neutral-50 text-xl">0.8530</p>
+            <p class="text-neutral-50 text-xl">{{ rateStats?.last.toFixed(4) }}</p>
           </div>
           <div
             class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
           >
             <p class="text-neutral-50 opacity-70 text-sm">CHANGE</p>
-            <p class="text-green-500 text-xl">+0.0014</p>
+            <p
+              class="text-xl"
+              :class="[(rateStats?.change ?? 0) >= 0 ? 'text-green-500' : 'text-red-500']"
+            >
+              {{ (rateStats?.change ?? 0) > 0 ? '+' : '' }}{{ rateStats?.change.toFixed(4) }}
+            </p>
           </div>
           <div
             class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
           >
             <p class="text-neutral-50 opacity-70 text-sm">% CHANGE</p>
-            <p class="text-green-500 text-xl">▲ +0.16%</p>
+            <p
+              class="text-xl"
+              :class="[(rateStats?.percentChange ?? 0) >= 0 ? 'text-green-500' : 'text-red-500']"
+            >
+              {{ (rateStats?.percentChange ?? 0) >= 0 ? '▲' : '▼' }}
+              {{ (rateStats?.percentChange ?? 0).toFixed(2) }}%
+            </p>
           </div>
         </div>
 
@@ -283,7 +297,12 @@ const selectedDetail = ref(details[0])
         </div>
 
         <div class="mt-4 text-neutral-50">
-          <RateChart :base="fromCurrency" :quotes="toCurrency" :selectedRange="selectedRange" />
+          <RateChart
+            :base="fromCurrency"
+            :quotes="toCurrency"
+            :selectedRange="selectedRange"
+            @stats-updated="(newStats) => (rateStats = newStats)"
+          />
         </div>
       </section>
     </main>
