@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
+import getFlagUrl from '@/utils/getFlagUrl'
 const model = defineModel<string>()
 const props = defineProps({ currencies: Array<{ code: string; name: string; imageCode: string }> })
 
 const selectedCurrency = computed(() => {
   return props.currencies?.find((c: { code: string }) => c.code === model.value)
 })
-
-const getFlagUrl = (imageCode: string) => {
-  return new URL(`../assets/images/flags/${imageCode}.webp`, import.meta.url).href
-}
 </script>
 
 <template>

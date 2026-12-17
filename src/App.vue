@@ -3,9 +3,12 @@ import { ref, watch, onMounted } from 'vue'
 import CurrencyInput from './components/CurrencyInput.vue'
 import CurrencySelect from './components/CurrencySelect.vue'
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
+import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue'
 import type { RateHistoryType } from './types/RateHistoryType'
 import RateChart from './components/RateChart.vue'
 import type { RateStatsType } from './types/RateStatsType'
+import formatRate from './utils/formatRate.ts'
+import getFlagUrl from './utils/getFlagUrl.ts'
 
 const fromCurrency = ref('USD')
 const sendAmount = ref('1000')
@@ -61,10 +64,15 @@ const updateConversion = () => {
   receiveAmount.value = (amount * currentRate.value).toFixed(2)
 }
 
-watch([fromCurrency, toCurrency], async ([newBase, newTarget]) => {
-  await getRates(newBase, newTarget)
-  updateConversion()
-})
+watch(
+  [fromCurrency, toCurrency],
+  async ([newBase, newTarget]) => {
+    await getRates(newBase, newTarget)
+    updateConversion()
+    await fetchComparisonRates(newBase)
+  },
+  { immediate: true },
+)
 
 watch(sendAmount, () => {
   updateConversion()
@@ -73,6 +81,7 @@ watch(sendAmount, () => {
 onMounted(async () => {
   await getRates(fromCurrency.value, toCurrency.value)
   updateConversion()
+  await fetchComparisonRates(fromCurrency.value)
 })
 
 const currencies = [
@@ -143,7 +152,20 @@ const swapCurrencies = () => {
 
 const details = ['HISTORY', 'COMPARE', 'FAVORITES', 'LOG']
 
-const selectedDetail = ref(details[0])
+const selectedDetail = ref(details[3])
+
+const comparisonRates = ref<Record<string, number>>({})
+
+const fetchComparisonRates = async (base: string) => {
+  try {
+    const res = await fetch(`https://api.frankfurter.dev/v2/rates?base=${base}`)
+    if (!res.ok) throw new Error('Failed to fetch rates')
+    const data = await res.json()
+    comparisonRates.value = data as Record<string, number>
+  } catch (error) {
+    console.error(error)
+  }
+}
 </script>
 
 <template>
@@ -157,7 +179,7 @@ const selectedDetail = ref(details[0])
         <h2 id="converter-heading" class="font-semibold text-neutral-50 text-xl">CHECK THE RATE</h2>
 
         <form class="bg-neutral-700 rounded-2xl pb-4">
-          <div class="p-4 flex flex-col gap-4 mt-4">
+          <div class="p-4 flex flex-col gap-4 mt-4 sm:flex-row sm:items-center">
             <div
               class="bg-neutral-600 border-neutral-500 border p-4 rounded-2xl flex flex-col gap-5"
             >
@@ -169,7 +191,7 @@ const selectedDetail = ref(details[0])
             </div>
 
             <div
-              class="bg-neutral-600 border-neutral-500 border mx-auto flex items-center justify-center w-12 h-12 rounded-xl"
+              class="bg-neutral-600 border-neutral-500 border mx-auto flex items-center justify-center w-12 h-12 rounded-xl sm:shrink-0"
             >
               <button type="button" @click="swapCurrencies">
                 <img src="@/assets/images/icon-exchange-vertical.svg" alt="Swap currencies" />
@@ -200,11 +222,11 @@ const selectedDetail = ref(details[0])
             />
           </svg>
 
-          <div>
-            <p class="text-center text-neutral-50 text-[10px]">
+          <div class="sm:flex sm:justify-between sm:items-center sm:px-5 sm:py-4">
+            <p class="text-center text-neutral-50 text-[10px] sm:text-xs">
               1 {{ fromCurrency }} = {{ currentRate.toFixed(4) }} {{ toCurrency }}
             </p>
-            <div class="flex items-center justify-center gap-2 mt-4">
+            <div class="flex items-center justify-center gap-2 mt-4 sm:mt-0">
               <button
                 type="button"
                 class="bg-lime-500 py-2 px-3 rounded-xl flex items-center gap-2"
@@ -230,11 +252,11 @@ const selectedDetail = ref(details[0])
         <Listbox
           as="div"
           v-model="selectedDetail"
-          class="p-4 bg-neutral-700 border-neutral-400 border rounded-2xl"
+          class="p-4 bg-neutral-700 border-neutral-400 border rounded-2xl sm:hidden"
         >
           <ListboxButton class="flex justify-between w-full text-base"
             >{{ selectedDetail }}
-            <img src="`@/assets/images/icon-chevron-down.svg`" alt="Down Icon" class="w-5" />
+            <img src="@/assets/images/icon-chevron-down.svg" alt="Down Icon" class="w-5" />
           </ListboxButton>
           <ListboxOptions>
             <ListboxOption v-for="detail in details" :key="detail" :value="detail">
@@ -242,21 +264,37 @@ const selectedDetail = ref(details[0])
             </ListboxOption>
           </ListboxOptions>
         </Listbox>
+
+        <TabGroup
+          class="hidden sm:block"
+          :selected-index="details.indexOf(selectedDetail)"
+          @change="(index) => (selectedDetail = details[index] ?? details[0])"
+        >
+          <TabList class="flex space-x-4">
+            <Tab v-for="detail in details" :key="detail" v-slot="{ selected }">
+              <button
+                type="button"
+                :class="selected ? 'bg-neutral-600 text-neutral-50' : 'text-neutral-400'"
+              ></button>
+              {{ detail }}</Tab
+            >
+          </TabList>
+        </TabGroup>
       </section>
 
-      <section aria-labelledby="history" class="mt-4">
+      <section aria-labelledby="history" class="mt-4" v-if="selectedDetail === details[0]">
         <div class="grid grid-cols-2 gap-2.5">
           <div
             class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
           >
             <p class="text-neutral-50 opacity-70 text-sm">OPEN</p>
-            <p class="text-neutral-50 text-xl">{{ rateStats?.open.toFixed(4) }}</p>
+            <p class="text-neutral-50 text-xl">{{ formatRate(rateStats?.open ?? 0) }}</p>
           </div>
           <div
             class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
           >
             <p class="text-neutral-50 opacity-70 text-sm">LAST</p>
-            <p class="text-neutral-50 text-xl">{{ rateStats?.last.toFixed(4) }}</p>
+            <p class="text-neutral-50 text-xl">{{ formatRate(rateStats?.last ?? 0) }}</p>
           </div>
           <div
             class="flex flex-col bg-neutral-700 border border-neutral-600 rounded-2xl px-5 py-3 gap-4"
@@ -266,7 +304,7 @@ const selectedDetail = ref(details[0])
               class="text-xl"
               :class="[(rateStats?.change ?? 0) >= 0 ? 'text-green-500' : 'text-red-500']"
             >
-              {{ (rateStats?.change ?? 0) > 0 ? '+' : '' }}{{ rateStats?.change.toFixed(4) }}
+              {{ (rateStats?.change ?? 0) > 0 ? '+' : '' }}{{ formatRate(rateStats?.change ?? 0) }}
             </p>
           </div>
           <div
@@ -303,6 +341,120 @@ const selectedDetail = ref(details[0])
             :selectedRange="selectedRange"
             @stats-updated="(newStats) => (rateStats = newStats)"
           />
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="compare"
+        class="mt-4 bg-neutral-700 p-4 border border-neutral-600 rounded-xl"
+        v-if="selectedDetail === details[1]"
+      >
+        <h2 class="text-neutral-200">
+          MULTI-CURRENCY <span class="text-neutral-50">1000 FROM USD</span>
+        </h2>
+        <p class="text-neutral-200 text-xs mt-2.5">8 PAIRS</p>
+        <div class="mt-4">
+          <div
+            v-for="currency in currencies.slice(0, 8)"
+            :key="currency.code"
+            class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
+          >
+            <div class="text-neutral-50 flex items-center gap-2.5">
+              <img
+                :src="getFlagUrl(currency.imageCode || '')"
+                :alt="currency.name"
+                class="w-6 h-6 rounded-xl"
+              />
+              <div class="flex flex-col gap-1.5">
+                <h3 class="text-sm sm:text-base">{{ currency.code }}</h3>
+                <p class="text-xs sm:text-sm text-neutral-200">{{ currency.name }}</p>
+              </div>
+            </div>
+            <div class="text-neutral-50 flex items-center gap-2.5">
+              <div>
+                <h3 class="text-base">1000</h3>
+                <p class="text-[10px] sm:text-sm text-neutral-200">@ 0.8545</p>
+              </div>
+              <button type="button" class="p-2 border border-neutral-500 rounded-lg">
+                <img src="@/assets/images/icon-star.svg" alt="icon star" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="favorites"
+        class="mt-4 bg-neutral-700 p-4 border border-neutral-600 rounded-xl"
+        v-if="selectedDetail === details[2]"
+      >
+        <div class="flex justify-between items-center">
+          <h2 class="text-neutral-50">PINNED PAIRS</h2>
+          <p class="text-neutral-200 text-xs">10 FAVORITES</p>
+        </div>
+        <div class="mt-4">
+          <div
+            v-for="currency in currencies.slice(0, 10)"
+            :key="currency.code"
+            class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
+          >
+            <div class="text-neutral-50 flex items-center gap-2.5">
+              <h3 class="text-sm sm:text-base">USD -> {{ currency.code }}</h3>
+            </div>
+            <div class="text-neutral-50 flex items-center gap-2.5">
+              <div>
+                <h3 class="text-base">0.8530</h3>
+                <p class="text-[10px] sm:text-sm text-green-500">▲ +0.16%</p>
+              </div>
+              <button type="button" class="p-2 border border-lime-500 rounded-lg">
+                <img src="@/assets/images/icon-star-filled.svg" alt="icon star" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="log"
+        class="mt-4 bg-neutral-700 p-4 border border-neutral-600 rounded-xl"
+        v-if="selectedDetail === details[3]"
+      >
+        <h2 class="text-neutral-50">CONVERSION LOG</h2>
+        <div class="flex justify-between items-center mt-2.5">
+          <p class="text-neutral-200 text-xs">8 LOGGED</p>
+          <button
+            type="button"
+            class="bg-neutral-600 border border-neutral-400 rounded-xl text-neutral-200 py-2 px-2.5 text-xs"
+          >
+            CLEAR ALL
+          </button>
+        </div>
+        <div class="mt-4">
+          <div
+            v-for="currency in currencies.slice(0, 10)"
+            :key="currency.code"
+            class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
+          >
+            <div class="text-neutral-50">
+              <p class="text-xs text-neutral-200">20M</p>
+              <div class="flex items-center gap-2 mt-1">
+                <p class="text-sm sm:text-base">USD</p>
+                <img src="@/assets/images/icon-arrow-right.svg" alt="arrow right" />
+                <p class="text-sm sm:text-base">
+                  {{ currency.code }}
+                </p>
+              </div>
+            </div>
+            <div class="text-neutral-50 flex items-center gap-2.5">
+              <div>
+                <h3 class="text-base text-right">1,000.00</h3>
+                <p class="text-base text-lime-500 text-right">853.02</p>
+              </div>
+              <button type="button" class="p-2 border border-neutral-500 rounded-lg">
+                <img src="@/assets/images/icon-delete.svg" alt="icon delete" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </main>

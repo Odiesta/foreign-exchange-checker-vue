@@ -16,6 +16,7 @@ import {
   type ScriptableContext,
 } from 'chart.js'
 import type { RateStatsType } from '@/types/RateStatsType'
+import formatRate from '@/utils/formatRate'
 
 ChartJS.register(
   CategoryScale,
@@ -106,7 +107,7 @@ const latestRateText = computed(() => {
   if (!series.value.length) return 'NO DATA'
 
   const latest = series.value[series.value.length - 1]
-  return `${latest.rate.toFixed(4)} · ${formatShortDate(latest.date)}`
+  return `${formatRate(latest.rate)} · ${formatShortDate(latest.date)}`
 })
 
 const bounds = computed(() => {
@@ -185,7 +186,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
         displayColors: false,
         callbacks: {
           title: (items) => formatShortDate(String(items[0]?.label)),
-          label: (item) => `1 ${props.base} = ${Number(item.raw).toFixed(4)} ${props.quotes}`,
+          label: (item) => `1 ${props.base} = ${formatRate(Number(item.raw))} ${props.quotes}`,
         },
       },
     },
@@ -231,7 +232,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
             family: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
             size: 12,
           },
-          callback: (val) => Number(val).toFixed(4),
+          callback: (val) => formatRate(Number(val)),
         },
       },
     },
