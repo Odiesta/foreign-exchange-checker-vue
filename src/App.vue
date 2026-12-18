@@ -9,6 +9,11 @@ import RateChart from './components/RateChart.vue'
 import type { RateStatsType } from './types/RateStatsType'
 import formatRate from './utils/formatRate.ts'
 import getFlagUrl from './utils/getFlagUrl.ts'
+import starIcon from './assets/images/icon-star.svg'
+import starIconFilled from './assets/images/icon-star-filled.svg'
+import type { FavoriteItemType } from './types/FavoriteItemType'
+import getDateRange from './utils/getDatRange.ts'
+import type { ConversionLogItemType } from './types/ConversionLogItemType'
 
 const fromCurrency = ref('USD')
 const sendAmount = ref('1000')
@@ -152,7 +157,7 @@ const swapCurrencies = () => {
 
 const details = ['HISTORY', 'COMPARE', 'FAVORITES', 'LOG']
 
-const selectedDetail = ref(details[3])
+const selectedDetail = ref(details[1])
 
 const comparisonRates = ref<Record<string, number>>({})
 
@@ -161,10 +166,83 @@ const fetchComparisonRates = async (base: string) => {
     const res = await fetch(`https://api.frankfurter.dev/v2/rates?base=${base}`)
     if (!res.ok) throw new Error('Failed to fetch rates')
     const data = await res.json()
-    comparisonRates.value = data as Record<string, number>
+    comparisonRates.value = Object.fromEntries(
+      data.map((item: { quote: string; rate: number }) => [item.quote, item.rate]),
+    )
   } catch (error) {
     console.error(error)
   }
+}
+
+const toggleFavorite = async (base: string, quote: string) => {
+  const idx = favorites.value.findIndex((item) => item.base === base && item.quote === quote)
+
+  if (idx !== -1) {
+    favorites.value.splice(idx, 1)
+  } else {
+    try {
+      const { from, to } = getDateRange(selectedRange.value)
+      const res = await fetch(
+        `https://api.frankfurter.dev/v2/rates?base=${base}&quotes=${quote}&from=${from}&to=${to}`,
+      )
+      if (!res.ok) throw new Error('Failed to fetch rates')
+      const data = await res.json()
+      const sortedRates = data.sort((a: { date: string }, b: { date: string }) =>
+        a.date.localeCompare(b.date),
+      )
+      const open = sortedRates[0]?.rate ?? 0
+      const last = sortedRates[sortedRates.length - 1]?.rate ?? 0
+      const percentChange = open === 0 ? 0 : ((last - open) / open) * 100
+      favorites.value.push({
+        base,
+        quote,
+        rate: last,
+        percentChange,
+      })
+    } catch (error) {
+      console.error(error)
+    }
+  }
+}
+
+const isFavorite = (base: string, quote: string) => {
+  return favorites.value.some((item) => item.base === base && item.quote === quote)
+}
+
+const favorites = ref<FavoriteItemType[]>(JSON.parse(localStorage.getItem('favorites') || '[]'))
+const conversionLog = ref<ConversionLogItemType[]>(
+  JSON.parse(localStorage.getItem('conversionLog') || '[]'),
+)
+
+watch(
+  favorites,
+  (value) => {
+    localStorage.setItem('favorites', JSON.stringify(value))
+  },
+  { deep: true },
+)
+
+const logConversions = () => {
+  conversionLog.value.unshift({
+    id: crypto.randomUUID(),
+    base: fromCurrency.value,
+    quote: toCurrency.value,
+    timestamp: new Date().toISOString(),
+    sendAmount: Number(sendAmount.value),
+    receiveAmount: Number(receiveAmount.value),
+  })
+}
+
+watch(
+  conversionLog,
+  (value) => {
+    localStorage.setItem('conversionLog', JSON.stringify(value))
+  },
+  { deep: true },
+)
+
+const deleteConversionLog = (log: ConversionLogItemType) => {
+  conversionLog.value = conversionLog.value.filter((item) => item.id !== log.id)
 }
 </script>
 
@@ -230,9 +308,11 @@ const fetchComparisonRates = async (base: string) => {
               <button
                 type="button"
                 class="bg-lime-500 py-2 px-3 rounded-xl flex items-center gap-2"
+                @click="toggleFavorite(fromCurrency, toCurrency)"
+                :aria-pressed="isFavorite(fromCurrency, toCurrency)"
               >
                 <img
-                  src="@/assets/images/icon-star-black.svg"
+                  :src="isFavorite(fromCurrency, toCurrency) ? starIconFilled : starIcon"
                   alt="Add to favorites"
                   class="w-4 h-4"
                 />FAVORITED
@@ -240,6 +320,7 @@ const fetchComparisonRates = async (base: string) => {
               <button
                 type="button"
                 class="border border-lime-500 text-neutral-50 py-2 px-3 rounded-xl"
+                @click="logConversions"
               >
                 LOG CONVERSION
               </button>
@@ -350,7 +431,8 @@ const fetchComparisonRates = async (base: string) => {
         v-if="selectedDetail === details[1]"
       >
         <h2 class="text-neutral-200">
-          MULTI-CURRENCY <span class="text-neutral-50">1000 FROM USD</span>
+          MULTI-CURRENCY
+          <span class="text-neutral-50">{{ sendAmount }} FROM {{ fromCurrency }}</span>
         </h2>
         <p class="text-neutral-200 text-xs mt-2.5">8 PAIRS</p>
         <div class="mt-4">
@@ -372,11 +454,27 @@ const fetchComparisonRates = async (base: string) => {
             </div>
             <div class="text-neutral-50 flex items-center gap-2.5">
               <div>
-                <h3 class="text-base">1000</h3>
-                <p class="text-[10px] sm:text-sm text-neutral-200">@ 0.8545</p>
+                <h3 class="text-base">
+                  {{ formatRate(Number(sendAmount) * (comparisonRates[currency.code] ?? 0)) }}
+                </h3>
+                <p class="text-[10px] sm:text-sm text-neutral-200">
+                  @ {{ formatRate(comparisonRates[currency.code] ?? 0) }}
+                </p>
               </div>
-              <button type="button" class="p-2 border border-neutral-500 rounded-lg">
-                <img src="@/assets/images/icon-star.svg" alt="icon star" class="w-4 h-4" />
+              <button
+                type="button"
+                class="p-2 rounded-lg border"
+                :class="
+                  isFavorite(fromCurrency, currency.code) ? 'border-lime-500' : 'border-neutral-500'
+                "
+                @click="toggleFavorite(fromCurrency, currency.code)"
+                :aria-pressed="isFavorite(fromCurrency, currency.code)"
+              >
+                <img
+                  :src="isFavorite(fromCurrency, currency.code) ? starIconFilled : starIcon"
+                  alt="icon star"
+                  class="w-4 h-4"
+                />
               </button>
             </div>
           </div>
@@ -392,21 +490,34 @@ const fetchComparisonRates = async (base: string) => {
           <h2 class="text-neutral-50">PINNED PAIRS</h2>
           <p class="text-neutral-200 text-xs">10 FAVORITES</p>
         </div>
-        <div class="mt-4">
+        <div v-if="favorites.length === 0" class="text-center text-neutral-200 my-4">
+          <p>Please add favorites</p>
+          <p>Click the star icon to pin a pair</p>
+        </div>
+        <div v-else class="mt-4">
           <div
-            v-for="currency in currencies.slice(0, 10)"
-            :key="currency.code"
+            v-for="fav in favorites"
+            :key="fav.base + fav.quote"
             class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
           >
             <div class="text-neutral-50 flex items-center gap-2.5">
-              <h3 class="text-sm sm:text-base">USD -> {{ currency.code }}</h3>
+              <h3 class="text-sm sm:text-base">{{ fav.base }} -> {{ fav.quote }}</h3>
             </div>
             <div class="text-neutral-50 flex items-center gap-2.5">
               <div>
-                <h3 class="text-base">0.8530</h3>
-                <p class="text-[10px] sm:text-sm text-green-500">▲ +0.16%</p>
+                <h3 class="text-base">{{ formatRate(fav.rate) }}</h3>
+                <p
+                  class="text-[10px] sm:text-sm"
+                  :class="fav.percentChange >= 0 ? 'text-green-500' : 'text-red-500'"
+                >
+                  {{ fav.percentChange >= 0 ? '▲' : '▼' }} {{ fav.percentChange.toFixed(2) }}%
+                </p>
               </div>
-              <button type="button" class="p-2 border border-lime-500 rounded-lg">
+              <button
+                type="button"
+                class="p-2 border border-lime-500 rounded-lg"
+                @click="toggleFavorite(fromCurrency, currency.code)"
+              >
                 <img src="@/assets/images/icon-star-filled.svg" alt="icon star" class="w-4 h-4" />
               </button>
             </div>
@@ -421,36 +532,50 @@ const fetchComparisonRates = async (base: string) => {
       >
         <h2 class="text-neutral-50">CONVERSION LOG</h2>
         <div class="flex justify-between items-center mt-2.5">
-          <p class="text-neutral-200 text-xs">8 LOGGED</p>
+          <p class="text-neutral-200 text-xs">{{ conversionLog.length }} LOGGED</p>
           <button
             type="button"
             class="bg-neutral-600 border border-neutral-400 rounded-xl text-neutral-200 py-2 px-2.5 text-xs"
+            @click="() => (conversionLog = [])"
+            :disabled="conversionLog.length === 0"
           >
             CLEAR ALL
           </button>
         </div>
-        <div class="mt-4">
+        <div v-if="conversionLog.length === 0" class="flex flex-col gap-2">
+          <p class="text-neutral-50 text-center">empty conversion log</p>
+          <p class="text-neutral-50 text-center">
+            please add conversion by clicking convert button
+          </p>
+        </div>
+        <div class="mt-4" v-else>
           <div
-            v-for="currency in currencies.slice(0, 10)"
-            :key="currency.code"
+            v-for="log in conversionLog"
+            :key="log.id"
             class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
           >
             <div class="text-neutral-50">
-              <p class="text-xs text-neutral-200">20M</p>
+              <p class="text-xs text-neutral-200">
+                {{ new Date(log.timestamp).toLocaleString() }}
+              </p>
               <div class="flex items-center gap-2 mt-1">
-                <p class="text-sm sm:text-base">USD</p>
+                <p class="text-sm sm:text-base">{{ log.base }}</p>
                 <img src="@/assets/images/icon-arrow-right.svg" alt="arrow right" />
                 <p class="text-sm sm:text-base">
-                  {{ currency.code }}
+                  {{ log.quote }}
                 </p>
               </div>
             </div>
             <div class="text-neutral-50 flex items-center gap-2.5">
               <div>
-                <h3 class="text-base text-right">1,000.00</h3>
-                <p class="text-base text-lime-500 text-right">853.02</p>
+                <h3 class="text-base text-right">{{ log.sendAmount }}</h3>
+                <p class="text-base text-lime-500 text-right">{{ log.receiveAmount }}</p>
               </div>
-              <button type="button" class="p-2 border border-neutral-500 rounded-lg">
+              <button
+                type="button"
+                class="p-2 border border-neutral-500 rounded-lg"
+                @click="deleteConversionLog(log)"
+              >
                 <img src="@/assets/images/icon-delete.svg" alt="icon delete" class="w-4 h-4" />
               </button>
             </div>
