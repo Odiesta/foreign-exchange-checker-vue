@@ -24,7 +24,7 @@ const currentRate = ref(1)
 const isLoading = ref(false)
 const rateHistories = ref<RateHistoryType[]>([])
 
-const ranges = ['1D', '1W', '1M', '3M', '6M', '1Y', '5Y']
+const ranges = ['1D', '1W', '1M', '3M', '1Y', '5Y']
 const selectedRange = ref('1M')
 
 const rateStats = ref<RateStatsType | null>(null)
@@ -244,6 +244,12 @@ watch(
 const deleteConversionLog = (log: ConversionLogItemType) => {
   conversionLog.value = conversionLog.value.filter((item) => item.id !== log.id)
 }
+
+const getDetailCount = (detail: string) => {
+  if (detail === details[2]) return favorites.value.length
+  else if (detail === details[3]) return conversionLog.value.length
+  return null
+}
 </script>
 
 <template>
@@ -340,8 +346,18 @@ const deleteConversionLog = (log: ConversionLogItemType) => {
             <img src="@/assets/images/icon-chevron-down.svg" alt="Down Icon" class="w-5" />
           </ListboxButton>
           <ListboxOptions>
-            <ListboxOption v-for="detail in details" :key="detail" :value="detail">
+            <ListboxOption
+              v-for="detail in details.filter((detail) => detail !== selectedDetail)"
+              :key="detail"
+              :value="detail"
+              class="flex items-center gap-1.5"
+            >
               {{ detail }}
+              <span
+                v-if="getDetailCount(detail)"
+                class="bg-lime-800 text-lime-500 inline-flex items-center justify-center w-5 h-5 gap-1.5 text-[10px] rounded-full"
+                >{{ getDetailCount(detail) }}</span
+              >
             </ListboxOption>
           </ListboxOptions>
         </Listbox>
@@ -351,14 +367,21 @@ const deleteConversionLog = (log: ConversionLogItemType) => {
           :selected-index="details.indexOf(selectedDetail)"
           @change="(index) => (selectedDetail = details[index] ?? details[0])"
         >
-          <TabList class="flex space-x-4">
-            <Tab v-for="detail in details" :key="detail" v-slot="{ selected }">
+          <TabList class="flex justify-center">
+            <Tab as="template" v-for="detail in details" :key="detail" v-slot="{ selected }">
               <button
                 type="button"
-                :class="selected ? 'bg-neutral-600 text-neutral-50' : 'text-neutral-400'"
-              ></button>
-              {{ detail }}</Tab
-            >
+                class="px-4 py-3 border-b focus:outline-0 inline-flex items-center gap-1.5"
+                :class="selected ? 'border-lime-500' : 'border-neutral-500'"
+              >
+                {{ detail }}
+                <span
+                  v-if="getDetailCount(detail)"
+                  class="bg-lime-800 text-lime-500 inline-flex items-center justify-center w-5 h-5 gap-1.5 text-[10px] rounded-full"
+                  >{{ getDetailCount(detail) }}</span
+                >
+              </button>
+            </Tab>
           </TabList>
         </TabGroup>
       </section>
@@ -407,7 +430,7 @@ const deleteConversionLog = (log: ConversionLogItemType) => {
             v-for="range in ranges"
             :key="range"
             type="button"
-            class="px-4 py-3 hover:bg-neutral-500 hover:text-neutral-50 rounded-xl"
+            class="px-4 py-3 text-xs sm:text-sm hover:bg-neutral-500 hover:text-neutral-50 rounded-xl"
             @click="selectedRange = range"
             :class="{ 'bg-neutral-500': selectedRange === range }"
           >
