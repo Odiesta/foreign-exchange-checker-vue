@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, computed } from 'vue'
 import CurrencyInput from './components/CurrencyInput.vue'
 import CurrencySelect from './components/CurrencySelect.vue'
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
-import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue'
+import { TabGroup, TabList, Tab } from '@headlessui/vue'
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
 import type { RateHistoryType } from './types/RateHistoryType'
 import RateChart from './components/RateChart.vue'
 import type { RateStatsType } from './types/RateStatsType'
@@ -19,6 +20,9 @@ const fromCurrency = ref('USD')
 const sendAmount = ref('1000')
 const toCurrency = ref('EUR')
 const receiveAmount = ref('900')
+
+const selectedFromCurrency = ref('USD')
+const selectedToCurrency = ref('EUR')
 
 const currentRate = ref(1)
 const isLoading = ref(false)
@@ -149,6 +153,8 @@ const currencies = [
   { code: 'ZAR', name: 'South African Rand', imageCode: 'za' },
 ]
 
+const popularCodes = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF', 'CNY']
+
 const swapCurrencies = () => {
   const temp = fromCurrency.value
   fromCurrency.value = toCurrency.value
@@ -245,10 +251,34 @@ const deleteConversionLog = (log: ConversionLogItemType) => {
   conversionLog.value = conversionLog.value.filter((item) => item.id !== log.id)
 }
 
+const query = ref('')
+const filteredCurrencies = computed(() => {
+  const q = query.value.trim().toLowerCase()
+  if (!q) return currencies
+  return currencies.filter(
+    (currency) =>
+      currency.code.toLowerCase().includes(q) || currency.name.toLowerCase().includes(q),
+  )
+})
+
 const getDetailCount = (detail: string) => {
   if (detail === details[2]) return favorites.value.length
   else if (detail === details[3]) return conversionLog.value.length
   return null
+}
+
+const handleSelectFromCurrency = (code: string, close: () => void) => {
+  fromCurrency.value = code
+  selectedFromCurrency.value = code
+  query.value = ''
+  close()
+}
+
+const handleSelectToCurrency = (code: string, close: () => void) => {
+  toCurrency.value = code
+  selectedToCurrency.value = code
+  query.value = ''
+  close()
 }
 </script>
 
@@ -265,12 +295,94 @@ const getDetailCount = (detail: string) => {
         <form class="bg-neutral-700 rounded-2xl pb-4">
           <div class="p-4 flex flex-col gap-4 mt-4 sm:flex-row sm:items-center">
             <div
-              class="bg-neutral-600 border-neutral-500 border p-4 rounded-2xl flex flex-col gap-5"
+              class="relative bg-neutral-600 border-neutral-500 border p-4 rounded-2xl flex flex-col gap-5"
             >
               <p class="text-neutral-100">SEND</p>
-              <div class="flex justify-between">
+              <div class="flex justify-between items-center">
                 <CurrencyInput v-model="sendAmount" class="text-neutral-50" />
-                <CurrencySelect v-model="fromCurrency" :currencies="currencies" />
+                <Popover class="bg-neutral-500 border border-neutral-400 p-2.5 rounded-xl shrink-0">
+                  <PopoverButton class="text-neutral-50 flex items-center gap-2">
+                    <img
+                      :src="
+                        getFlagUrl(
+                          currencies.find((curr) => curr.code === selectedFromCurrency)
+                            ?.imageCode || '',
+                        )
+                      "
+                      :alt="currencies.find((curr) => curr.code === selectedFromCurrency)?.name"
+                      class="w-5 h-5 rounded-xl"
+                    />{{ selectedFromCurrency }}
+                    <img
+                      src="`@/assets/images/icon-chevron-down.svg`"
+                      alt="Down Icon"
+                      class="w-5 h-5 rounded-full"
+                    />
+                  </PopoverButton>
+                  <PopoverPanel
+                    class="absolute top-full left-0 right-0 mt-2 bg-neutral-600 border border-neutral-400 p-2.5 rounded-xl z-10"
+                    v-slot="{ close }"
+                  >
+                    <div class="flex items-center gap-2 relative">
+                      <input
+                        type="text"
+                        placeholder="Search currencies..."
+                        class="text-neutral-50 border border-neutral-50 p-3.5 pl-9 w-full bg-transparent focus:outline-none rounded-lg"
+                        v-model="query"
+                      />
+                      <img
+                        src="@/assets/images/icon-search.svg"
+                        alt="Search Icon"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3 h-5"
+                      />
+                    </div>
+                    <div class="mt-3">
+                      <p class="text-neutral-200 p-2 border-b border-neutral-500">POPULAR</p>
+                      <div class="max-h-36 overflow-y-auto">
+                        <button
+                          type="button"
+                          v-for="currency in filteredCurrencies.filter((currency) =>
+                            popularCodes.includes(currency.code),
+                          )"
+                          :key="currency.code"
+                          class="text-neutral-50 flex items-center gap-3 px-2 py-3"
+                          @click="handleSelectFromCurrency(currency.code, close)"
+                        >
+                          <img
+                            :src="getFlagUrl(currency.imageCode)"
+                            :alt="currency.name"
+                            class="w-5 h-5 rounded-full"
+                          />
+                          <p>{{ currency.code }}</p>
+                          <p class="text-neutral-200">{{ currency.name }}</p>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="mt-3">
+                      <p class="text-neutral-200 p-2 border-b border-neutral-500">
+                        OTHER CURRENCIES
+                      </p>
+                      <div class="max-h-48 overflow-y-auto">
+                        <button
+                          type="button"
+                          v-for="currency in filteredCurrencies.filter(
+                            (currency) => !popularCodes.includes(currency.code),
+                          )"
+                          :key="currency.code"
+                          class="text-neutral-50 flex items-center gap-3 px-2 py-3"
+                          @click="handleSelectFromCurrency(currency.code, close)"
+                        >
+                          <img
+                            :src="getFlagUrl(currency.imageCode)"
+                            :alt="currency.name"
+                            class="w-5 h-5 rounded-full"
+                          />
+                          <p>{{ currency.code }}</p>
+                          <p class="text-neutral-200">{{ currency.name }}</p>
+                        </button>
+                      </div>
+                    </div>
+                  </PopoverPanel>
+                </Popover>
               </div>
             </div>
 
@@ -283,12 +395,94 @@ const getDetailCount = (detail: string) => {
             </div>
 
             <div
-              class="bg-neutral-600 border-neutral-500 border p-4 rounded-2xl flex flex-col gap-5"
+              class="relative bg-neutral-600 border-neutral-500 border p-4 rounded-2xl flex flex-col gap-5"
             >
               <p class="text-neutral-100">RECEIVE</p>
               <div class="flex justify-between">
                 <CurrencyInput v-model="receiveAmount" class="text-lime-500" readonly />
-                <CurrencySelect v-model="toCurrency" :currencies="currencies" />
+                <Popover class="bg-neutral-500 border border-neutral-400 p-2.5 rounded-xl shrink-0">
+                  <PopoverButton class="text-neutral-50 flex items-center gap-2">
+                    <img
+                      :src="
+                        getFlagUrl(
+                          currencies.find((curr) => curr.code === selectedToCurrency)?.imageCode ||
+                            '',
+                        )
+                      "
+                      :alt="currencies.find((curr) => curr.code === selectedToCurrency)?.name"
+                      class="w-5 h-5 rounded-xl"
+                    />{{ selectedToCurrency }}
+                    <img
+                      src="`@/assets/images/icon-chevron-down.svg`"
+                      alt="Down Icon"
+                      class="w-5 h-5 rounded-full"
+                    />
+                  </PopoverButton>
+                  <PopoverPanel
+                    class="absolute top-full left-0 right-0 mt-2 bg-neutral-600 border border-neutral-400 p-2.5 rounded-xl z-10"
+                    v-slot="{ close }"
+                  >
+                    <div class="flex items-center gap-2 relative">
+                      <input
+                        type="text"
+                        placeholder="Search currencies..."
+                        class="text-neutral-50 border border-neutral-50 p-3.5 pl-9 w-full bg-transparent focus:outline-none rounded-lg"
+                        v-model="query"
+                      />
+                      <img
+                        src="@/assets/images/icon-search.svg"
+                        alt="Search Icon"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3 h-5"
+                      />
+                    </div>
+                    <div class="mt-3">
+                      <p class="text-neutral-200 p-2 border-b border-neutral-500">POPULAR</p>
+                      <div class="max-h-36 overflow-y-auto">
+                        <button
+                          type="button"
+                          v-for="currency in filteredCurrencies.filter((currency) =>
+                            popularCodes.includes(currency.code),
+                          )"
+                          :key="currency.code"
+                          class="text-neutral-50 flex items-center gap-3 px-2 py-3"
+                          @click="handleSelectToCurrency(currency.code, close)"
+                        >
+                          <img
+                            :src="getFlagUrl(currency.imageCode)"
+                            :alt="currency.name"
+                            class="w-5 h-5 rounded-full"
+                          />
+                          <p>{{ currency.code }}</p>
+                          <p class="text-neutral-200">{{ currency.name }}</p>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="mt-3">
+                      <p class="text-neutral-200 p-2 border-b border-neutral-500">
+                        OTHER CURRENCIES
+                      </p>
+                      <div class="max-h-48 overflow-y-auto">
+                        <button
+                          type="button"
+                          v-for="currency in filteredCurrencies.filter(
+                            (currency) => !popularCodes.includes(currency.code),
+                          )"
+                          :key="currency.code"
+                          class="text-neutral-50 flex items-center gap-3 px-2 py-3"
+                          @click="handleSelectToCurrency(currency.code, close)"
+                        >
+                          <img
+                            :src="getFlagUrl(currency.imageCode)"
+                            :alt="currency.name"
+                            class="w-5 h-5 rounded-full"
+                          />
+                          <p>{{ currency.code }}</p>
+                          <p class="text-neutral-200">{{ currency.name }}</p>
+                        </button>
+                      </div>
+                    </div>
+                  </PopoverPanel>
+                </Popover>
               </div>
             </div>
           </div>
