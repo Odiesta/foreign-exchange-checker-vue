@@ -155,7 +155,7 @@ const getDetailCount = (detail: string) => {
 </script>
 
 <template>
-  <div class="main-container bg-neutral-900 font-mono">
+  <div class="main-container min-h-screen bg-neutral-900 font-mono">
     <header class="">
       <div class="p-5 flex justify-between items-center">
         <img src="@/assets/images/logo.svg" alt="Foreign Exchange Checker Logo" />
