@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import type { FavoriteItemType } from '@/types/FavoriteItemType'
+import formatRate from '@/utils/formatRate'
+
+const props = defineProps<{ favorites: FavoriteItemType[] }>()
+
+const emit = defineEmits<{ toggleFavorite: [base: string, quote: string] }>()
+</script>
+
+<template>
+  <section
+    aria-labelledby="favorites"
+    class="mt-4 bg-neutral-700 p-4 border border-neutral-600 rounded-xl"
+  >
+    <div class="flex justify-between items-center">
+      <h2 class="text-neutral-50">PINNED PAIRS</h2>
+      <p class="text-neutral-200 text-xs">{{ props.favorites.length }} FAVORITES</p>
+    </div>
+    <div v-if="props.favorites.length === 0" class="text-center text-neutral-200 my-4">
+      <p>Please add favorites</p>
+      <p>Click the star icon to pin a pair</p>
+    </div>
+    <div v-else class="mt-4">
+      <div
+        v-for="fav in props.favorites"
+        :key="fav.base + fav.quote"
+        class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
+      >
+        <div class="text-neutral-50 flex items-center gap-2.5">
+          <h3 class="text-sm sm:text-base">{{ fav.base }} -> {{ fav.quote }}</h3>
+        </div>
+        <div class="text-neutral-50 flex items-center gap-2.5">
+          <div>
+            <h3 class="text-base">{{ formatRate(fav.rate) }}</h3>
+            <p
+              class="text-[10px] sm:text-sm"
+              :class="fav.percentChange >= 0 ? 'text-green-500' : 'text-red-500'"
+            >
+              {{ fav.percentChange >= 0 ? '▲' : '▼' }} {{ fav.percentChange.toFixed(2) }}%
+            </p>
+          </div>
+          <button
+            type="button"
+            class="p-2 border border-lime-500 rounded-lg"
+            @click="emit('toggleFavorite', fav.base, fav.quote)"
+          >
+            <img src="@/assets/images/icon-star-filled.svg" alt="icon star" class="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
