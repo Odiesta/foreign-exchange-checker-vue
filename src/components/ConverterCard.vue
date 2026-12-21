@@ -51,7 +51,7 @@ const swapCurrencies = () => {
       </div>
     </div>
 
-    <svg class="w-full h-[1px] my-2" xmlns="http://www.w3.org/2000/svg">
+    <svg class="w-full h-px my-2" xmlns="http://www.w3.org/2000/svg">
       <!-- 8 is the dash length, 6 is the space between dashes -->
       <line
         x1="0"

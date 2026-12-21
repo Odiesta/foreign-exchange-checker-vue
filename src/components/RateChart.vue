@@ -239,7 +239,7 @@ watch(stats, (newStats) => emit('statsUpdated', newStats), { immediate: true })
       </div>
     </div>
 
-    <div class="relative h-[360px] w-full">
+    <div class="relative h-90 w-full">
       <Line
         v-if="!isLoading && !errorMsg && series.length"
         :data="chartData"
