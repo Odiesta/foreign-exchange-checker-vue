@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Line } from 'vue-chartjs'
 import {
   CategoryScale,
@@ -17,7 +17,8 @@ import {
 } from 'chart.js'
 import type { RateStatsType } from '@/types/RateStatsType'
 import formatRate from '@/utils/formatRate'
-import getDateRange from '@/utils/getDatRange'
+import getDateRange from '@/utils/getDateRange'
+import { fetchRateHistory } from '@/services/frankfurter'
 
 ChartJS.register(
   CategoryScale,
@@ -39,10 +40,6 @@ interface FrankfurterRateItem {
 
 const props = defineProps(['base', 'quotes', 'selectedRange'])
 
-const createUrlRates = (base: string, quotes: string, from: string, to: string): string => {
-  return `https://api.frankfurter.dev/v2/rates?base=${base}&quotes=${quotes}&from=${from}&to=${to}`
-}
-
 const series = ref<FrankfurterRateItem[]>([])
 const isLoading = ref(true)
 const errorMsg = ref<string | null>(null)
@@ -59,6 +56,7 @@ const emit = defineEmits<{ statsUpdated: [stats: RateStatsType] }>()
 
 const formatShortDate = (isoDate: string): string => {
   const [year, month, day] = isoDate.split('-').map(Number)
+  if (!year || !month || !day) return isoDate
   const dateObj = new Date(Date.UTC(year, month - 1, day))
   return dateObj.toLocaleDateString('en-US', {
     month: 'short',
@@ -73,6 +71,7 @@ const latestRateText = computed(() => {
   if (!series.value.length) return 'NO DATA'
 
   const latest = series.value[series.value.length - 1]
+  if (!latest) return 'NO DATA'
   return `${formatRate(latest.rate)} · ${formatShortDate(latest.date)}`
 })
 
@@ -210,14 +209,7 @@ const fetchRates = async (base: string, quotes: string, range: string) => {
     isLoading.value = true
     errorMsg.value = null
     const { from, to } = getDateRange(range)
-    const url = createUrlRates(base, quotes, from, to)
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const rawData: FrankfurterRateItem[] = await res.json()
-
-    series.value = rawData
-      .filter((item) => item.quote === quotes && typeof item.rate === 'number')
-      .sort((a, b) => a.date.localeCompare(b.date))
+    series.value = await fetchRateHistory(base, quotes, from, to)
   } catch (err) {
     errorMsg.value = err instanceof Error ? err.message : 'Unknown error'
   } finally {
