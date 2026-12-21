@@ -13,6 +13,7 @@ import LogPanel from './components/LogPanel.vue'
 import { useLocalStorage } from './composables/useLocalStorage.ts'
 import { fetchLatestRate, fetchComparisonRates, fetchRateHistory } from './services/frankfurter.ts'
 import ConverterCard from './components/ConverterCard.vue'
+import MarketTicker from './components/MarketTicker.vue'
 
 const fromCurrency = ref('USD')
 const sendAmount = ref('1000')
@@ -155,8 +156,22 @@ const getDetailCount = (detail: string) => {
 
 <template>
   <div class="main-container bg-neutral-900 font-mono">
-    <header class="p-4">
-      <img src="@/assets/images/logo.svg" alt="Foreign Exchange Checker Logo" />
+    <header class="">
+      <div class="p-5 flex justify-between items-center">
+        <img src="@/assets/images/logo.svg" alt="Foreign Exchange Checker Logo" />
+        <div class="flex text-neutral-200 text-[10px] gap-2">
+          <p>
+            55 CURRENCIES
+            <span class="" aria-hidden="true">·</span>
+          </p>
+          <p>
+            EOD
+            <span class="" aria-hidden="true">·</span>
+          </p>
+          <p>ECB DATA</p>
+        </div>
+      </div>
+      <MarketTicker />
     </header>
 
     <main class="p-4">
