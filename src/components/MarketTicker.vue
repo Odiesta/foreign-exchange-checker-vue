@@ -2,10 +2,11 @@
 import { ref, onMounted } from 'vue'
 import { fetchRateHistory } from '@/services/frankfurter'
 import getDateRange from '@/utils/getDateRange'
+import { formatAmount } from '@/utils/formatAmount'
 
 const tickerPairs = [
-  { base: 'USD', quote: 'JPY' },
   { base: 'EUR', quote: 'USD' },
+  { base: 'USD', quote: 'JPY' },
   { base: 'GBP', quote: 'USD' },
   { base: 'USD', quote: 'CAD' },
   { base: 'USD', quote: 'IDR' },
@@ -42,7 +43,9 @@ onMounted(async () => {
         :key="`${item.base}-${item.quote}`"
       >
         <p class="text-neutral-200">{{ item.base }}/{{ item.quote }}</p>
-        <p class="text-neutral-50">{{ item.rate }}</p>
+        <p class="text-neutral-50">
+          {{ item.rate >= 1000 ? formatAmount(item.rate, 0) : item.rate }}
+        </p>
         <p :class="[item.percentChange >= 0 ? 'text-green-500' : 'text-red-500']">
           {{ item.percentChange >= 0 ? '▲' : '▼' }} {{ item.percentChange.toFixed(2) }}%
         </p>

@@ -4,6 +4,7 @@ import starIconFilled from '../assets/images/icon-star-filled.svg'
 import type { FavoriteItemType } from '@/types/FavoriteItemType'
 import formatRate from '@/utils/formatRate'
 import getFlagUrl from '@/utils/getFlagUrl'
+import { formatAmount } from '@/utils/formatAmount'
 
 const props = defineProps<{
   fromCurrency: string
@@ -26,7 +27,7 @@ const isFavorite = (base: string, quote: string) =>
   >
     <h2 class="text-neutral-200">
       MULTI-CURRENCY
-      <span class="text-neutral-50">{{ sendAmount }} FROM {{ fromCurrency }}</span>
+      <span class="text-neutral-50">{{ formatAmount(sendAmount, 0) }} FROM {{ fromCurrency }}</span>
     </h2>
     <p class="text-neutral-200 text-xs mt-2.5">8 PAIRS</p>
     <div class="mt-4">

@@ -3,7 +3,8 @@ import { currencies } from '@/data/currencies'
 import CurrencyInput from './CurrencyInput.vue'
 import CurrencySelect from './CurrencySelect.vue'
 import starIcon from '@/assets/images/icon-star.svg'
-import starIconFilled from '@/assets/images/icon-star-filled.svg'
+import starIconBlack from '@/assets/images/icon-star-black.svg'
+import formatRate from '@/utils/formatRate.ts'
 
 const fromCurrency = defineModel<string>('fromCurrency', { required: true })
 const toCurrency = defineModel<string>('toCurrency', { required: true })
@@ -66,7 +67,7 @@ const swapCurrencies = () => {
 
     <div class="sm:flex sm:justify-between sm:items-center sm:px-5 sm:py-4">
       <p class="text-center text-neutral-50 text-[10px] sm:text-xs">
-        1 {{ fromCurrency }} = {{ currentRate.toFixed(4) }} {{ toCurrency }}
+        1 {{ fromCurrency }} = {{ formatRate(currentRate) }} {{ toCurrency }}
       </p>
       <div class="flex items-center justify-center gap-2 mt-4 sm:mt-0">
         <button
@@ -76,7 +77,7 @@ const swapCurrencies = () => {
           :aria-pressed="isFavorite"
         >
           <img
-            :src="isFavorite ? starIconFilled : starIcon"
+            :src="isFavorite ? starIcon : starIconBlack"
             alt="Add to favorites"
             class="w-4 h-4"
           />FAVORITED

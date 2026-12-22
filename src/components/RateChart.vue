@@ -19,6 +19,7 @@ import type { RateStatsType } from '@/types/RateStatsType'
 import formatRate from '@/utils/formatRate'
 import getDateRange from '@/utils/getDateRange'
 import { fetchRateHistory } from '@/services/frankfurter'
+import { formatAmount } from '@/utils/formatAmount'
 
 ChartJS.register(
   CategoryScale,
@@ -72,7 +73,7 @@ const latestRateText = computed(() => {
 
   const latest = series.value[series.value.length - 1]
   if (!latest) return 'NO DATA'
-  return `${formatRate(latest.rate)} · ${formatShortDate(latest.date)}`
+  return `${latest.rate >= 1000 ? formatAmount(latest.rate, 0) : formatRate(latest.rate)} · ${formatShortDate(latest.date).toUpperCase()} 16:00 CET`
 })
 
 const bounds = computed(() => {
@@ -197,7 +198,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
             family: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
             size: 12,
           },
-          callback: (val) => formatRate(Number(val)),
+          callback: (val) => (Number(val) >= 1000 ? formatAmount(val, 0) : formatRate(Number(val))),
         },
       },
     },

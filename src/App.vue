@@ -63,7 +63,7 @@ onMounted(async () => {
 
 const details = ['HISTORY', 'COMPARE', 'FAVORITES', 'LOG'] as const
 
-const selectedDetail = ref<(typeof details)[number]>(details[1])
+const selectedDetail = ref<(typeof details)[number]>(details[0])
 
 const comparisonRates = ref<Record<string, number>>({})
 
@@ -161,7 +161,7 @@ const getDetailCount = (detail: string) => {
         <img src="@/assets/images/logo.svg" alt="Foreign Exchange Checker Logo" />
         <div class="flex text-neutral-200 text-[10px] gap-2">
           <p>
-            55 CURRENCIES
+            {{ currencies.length }} CURRENCIES
             <span class="" aria-hidden="true">·</span>
           </p>
           <p>
@@ -174,7 +174,7 @@ const getDetailCount = (detail: string) => {
       <MarketTicker />
     </header>
 
-    <main class="p-4">
+    <main class="p-4 max-w-6xl mx-auto md:py-12">
       <section aria-labelledby="converter-heading">
         <h2 id="converter-heading" class="font-semibold text-neutral-50 text-xl">CHECK THE RATE</h2>
 
