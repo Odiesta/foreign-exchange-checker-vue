@@ -1,48 +1,125 @@
-# foreign-exchange-checker-vue
+# Frontend Mentor - FX Checker solution
 
-This template should help get you started developing with Vue 3 in Vite.
+This is a solution to the [FX Checker challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/foreign-exchange-currency-converter). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
-## Recommended IDE Setup
+## Table of contents
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Screenshot](#screenshot)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [What I learned](#what-i-learned)
+  - [Continued development](#continued-development)
+  - [Useful resources](#useful-resources)
+  - [AI Collaboration](#ai-collaboration)
+- [Author](#author)
 
-## Recommended Browser Setup
+## Overview
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+### The challenge
 
-## Type Support for `.vue` Imports in TS
+Your users should be able to:
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+#### Converter
 
-## Customize configuration
+- Enter an amount to send and see it convert in real time as they type
+- Pick the "send" and "receive" currencies from a searchable currency picker
+- See the live exchange rate for the active pair (for example, `1 USD = 0.8530 EUR`)
+- Swap the send and receive currencies with the swap button
+- Favorite the active pair, and log a conversion to their history
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+#### Currency picker
 
-## Project Setup
+- Search the full list of available currencies by code or name
+- See currencies grouped into "Popular" and "Other currencies", each row showing the flag, code, and name
+- See a check against the currency that's currently selected
 
-```sh
-npm install
-```
+#### Live markets ticker
 
-### Compile and Hot-Reload for Development
+- See a ticker of currency pairs, each with its current rate and 24-hour change (up or down)
 
-```sh
-npm run dev
-```
+#### Rate history
 
-### Type-Check, Compile and Minify for Production
+- View a line and area chart of the active pair's rate over time
+- Switch the chart range between 1D, 1W, 1M, 3M, 1Y, and 5Y
+- See the open, last, absolute change, and percentage change for the selected range
 
-```sh
-npm run build
-```
+#### Compare
 
-### Lint with [ESLint](https://eslint.org/)
+- See their send amount converted into a range of other currencies at once, each with its reference rate
+- Pin or unpin any comparison row to their favorites
 
-```sh
-npm run lint
-```
+#### Favorites
+
+- See their pinned pairs, each with its live rate and 24-hour change
+- Load a pinned pair back into the converter by selecting its row
+- Unpin a pair they no longer want to track
+
+#### Conversion log
+
+- See a log of conversions they've made, each showing the relative time, the pair, and the send and receive amounts
+- Clear the whole log
+- Delete an individual entry
+
+#### UI & accessibility
+
+- View the optimal layout for the interface depending on their device's screen size
+- See hover and focus states for all interactive elements on the page
+- Navigate the entire app using only their keyboard
+
+### Screenshot
+
+![](./screenshot1.png)
+![](./screenshot2.png)
+
+### Links
+
+- Solution URL: [Add solution URL here](https://your-solution-url.com)
+- Live Site URL: [Add live site URL here](https://your-live-site-url.com)
+
+## My process
+
+### Built with
+
+- Mobile-first workflow
+- [Vue](https://vuejs.org/) - JS library
+- Tailwind
+- HeadlessUI
+- ChartJS (Vue ChartJS)
+- Frankfurter API
+- Typescript
+
+### What I learned
+
+There is so much i learn in this project the best thing i learn is practicing my vue skill to the limit.
+
+1. I learn to use Headless UI. Popover for Currency selection, ListBox for details component on mobile, Tab for tablet, desktop.
+2. I learn to use ChartJS. This is really hard to do. i struggle the most here until decide to use AI for a way to set it step by step
+3. Fetching currency data from API based on single currency, by range of date.
+4. practicing vue skill such as ref, computed, watch, moustache, onMounted, unOnMounted, emit
+5. using local storage to save favorites, conversion log, selected details
+6. fetching multiple exchange for live rates
+7. dealing with state for favorites, log conversion
+8. formatting currency so it readable by any value of currency such as USD/EUR, USD/JPY, USD/IDR
+9. refactoring each component from single file into components
+10. practicing vue with typescript
+
+### Continued development
+
+I will improve the UI / Functionality when there is something worth adding. Maybe add more features or improving the existing features.
+
+### Useful resources
+
+- [HeadlessUI](https://headlessui.com/) really helped me implement complicated view for tab, list, popover
+- [ChartJS](https://www.chartjs.org/) is a great library for charting especially for currency graph
+
+### AI Collaboration
+
+I use Antigravity IDE to ask question when i get stuck. I ask to show code when i really can't do it, also use gemini AI on web to give code for the Chart
+
+## Author
+
+- Frontend Mentor - [@Odiesta](https://www.frontendmentor.io/profile/Odiesta)
+- X - [@OdiestaS](https://x.com/OdiestaS)
