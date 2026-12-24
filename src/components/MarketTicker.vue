@@ -1,24 +1,22 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, watch } from 'vue'
 import { fetchRateHistory } from '@/services/frankfurter'
 import getDateRange from '@/utils/getDateRange'
 import { formatAmount } from '@/utils/formatAmount'
+import { currencies } from '@/data/currencies'
 
-const tickerPairs = [
-  { base: 'EUR', quote: 'USD' },
-  { base: 'USD', quote: 'JPY' },
-  { base: 'GBP', quote: 'USD' },
-  { base: 'USD', quote: 'CAD' },
-  { base: 'USD', quote: 'IDR' },
-  { base: 'AUD', quote: 'USD' },
-]
+const props = defineProps<{ base: string }>()
 
 const tickerItems = ref<{ base: string; quote: string; rate: number; percentChange: number }[]>([])
 
-onMounted(async () => {
+const fetchTicker = async (base: string) => {
   const { from, to } = getDateRange('1W')
+  const quotes = currencies
+    .filter((c) => c.code !== base)
+    .slice(0, 10)
+    .map((c) => c.code)
   tickerItems.value = await Promise.all(
-    tickerPairs.map(async ({ base, quote }) => {
+    quotes.map(async (quote) => {
       const history = await fetchRateHistory(base, quote, from, to)
       const prev = history[history.length - 2]?.rate ?? 0
       const last = history[history.length - 1]?.rate ?? 0
@@ -26,7 +24,9 @@ onMounted(async () => {
       return { base, quote, rate: last, percentChange }
     }),
   )
-})
+}
+
+watch(() => props.base, fetchTicker, { immediate: true })
 </script>
 
 <template>

@@ -27,7 +27,18 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <div
+    v-if="props.conversionLog.length === 0"
+    class="py-10 flex flex-col items-center justify-center gap-4"
+  >
+    <h2 class="text-neutral-100 text-xl">No conversions logged yet</h2>
+    <p class="text-neutral-200 text-sm text-center">
+      Every conversion is recorded here automatically when you tap LOG CONVERSION. Your log is
+      private to this session and this browser.
+    </p>
+  </div>
   <section
+    v-else
     aria-labelledby="log"
     class="mt-4 bg-neutral-700 p-4 border border-neutral-600 rounded-xl"
   >

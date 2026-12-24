@@ -63,7 +63,7 @@ onMounted(async () => {
 
 const details = ['HISTORY', 'COMPARE', 'FAVORITES', 'LOG'] as const
 
-const selectedDetail = ref<(typeof details)[number]>(details[0])
+const selectedDetail = useLocalStorage<string>('selectedDetail', details[0] ?? 'HISTORY')
 
 const comparisonRates = ref<Record<string, number>>({})
 
@@ -171,7 +171,7 @@ const getDetailCount = (detail: string) => {
           <p>ECB DATA</p>
         </div>
       </div>
-      <MarketTicker />
+      <MarketTicker :base="fromCurrency" />
     </header>
 
     <main class="p-4 max-w-6xl mx-auto md:py-12">

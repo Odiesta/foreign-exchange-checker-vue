@@ -115,7 +115,7 @@ onUnmounted(() => {
         </button>
         <button
           type="button"
-          class="border border-lime-500 text-neutral-50 py-2 px-3 rounded-xl focus-ring disabled:bg-neutral-700 disabled:border-neutral-300 disabled:text-neutral-200 disabled:cursor-not-allowed group"
+          class="border border-lime-500 text-neutral-50 py-2 px-3 rounded-xl focus-ring disabled:bg-neutral-700 disabled:border-neutral-300 disabled:text-neutral-200 disabled:cursor-not-allowed group cursor-pointer"
           :class="
             isLogged
               ? 'bg-lime-500 flex items-center gap-2 text-neutral-900 hover:bg-lime-500'

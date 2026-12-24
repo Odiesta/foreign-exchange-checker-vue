@@ -8,7 +8,18 @@ const emit = defineEmits<{ toggleFavorite: [base: string, quote: string] }>()
 </script>
 
 <template>
+  <div
+    v-if="props.favorites.length === 0"
+    class="py-10 flex flex-col items-center justify-center gap-4"
+  >
+    <h2 class="text-neutral-100 text-xl p-4">No pinned pairs yet</h2>
+    <p class="text-neutral-200 text-sm text-center p-4">
+      Pin a pair to track its rate here. Tap the star icon on any conversion or comparison row.
+    </p>
+  </div>
+
   <section
+    v-else
     aria-labelledby="favorites"
     class="mt-4 bg-neutral-700 p-4 border border-neutral-600 rounded-xl"
   >
@@ -16,11 +27,8 @@ const emit = defineEmits<{ toggleFavorite: [base: string, quote: string] }>()
       <h2 class="text-neutral-50">PINNED PAIRS</h2>
       <p class="text-neutral-200 text-xs">{{ props.favorites.length }} FAVORITES</p>
     </div>
-    <div v-if="props.favorites.length === 0" class="text-center text-neutral-200 my-4">
-      <p>Please add favorites</p>
-      <p>Click the star icon to pin a pair</p>
-    </div>
-    <div v-else class="mt-4">
+
+    <div class="mt-4">
       <div
         v-for="fav in props.favorites"
         :key="fav.base + fav.quote"

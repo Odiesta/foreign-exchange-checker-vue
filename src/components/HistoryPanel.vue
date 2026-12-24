@@ -13,7 +13,15 @@ const rateStats = ref<RateStatsType | null>(null)
 </script>
 
 <template>
-  <section aria-labelledby="history" class="mt-4 lg:mt-5">
+  <div v-if="base === quotes" class="py-10 flex flex-col items-center justify-center gap-4">
+    <h2 class="text-neutral-100 text-xl p-4">No chart data available</h2>
+    <p class="text-neutral-200 text-sm text-center p-4">
+      We couldn't load rate history for {{ base }}/{{ quotes }} right now. This usually clears up in
+      a minute.
+    </p>
+  </div>
+
+  <section v-else aria-labelledby="history" class="mt-4 lg:mt-5">
     <div class="lg:flex lg:justify-between lg:items-center">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 lg:gap-4">
         <div
