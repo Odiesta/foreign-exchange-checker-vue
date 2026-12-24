@@ -37,7 +37,7 @@ onUnmounted(() => {
         <p class="text-neutral-200 text-xs">{{ props.conversionLog.length }} LOGGED</p>
         <button
           type="button"
-          class="bg-neutral-600 border border-neutral-400 rounded-xl text-neutral-200 py-2 px-2.5 text-xs"
+          class="bg-neutral-600 border border-neutral-400 rounded-xl text-neutral-200 py-2 px-2.5 text-xs cursor-pointer hover:bg-neutral-500 focus-ring"
           @click="emit('clearAll')"
           :disabled="props.conversionLog.length === 0"
         >
@@ -53,7 +53,7 @@ onUnmounted(() => {
       <div
         v-for="log in props.conversionLog"
         :key="log.id"
-        class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
+        class="mb-3 border border-neutral-500 hover:border-neutral-300 active:border-lime-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
       >
         <div class="text-neutral-50 flex flex-col md:flex-row md:items-center md:gap-4">
           <p class="text-xs text-neutral-200 md:text-sm md:w-16">
@@ -74,10 +74,19 @@ onUnmounted(() => {
           </div>
           <button
             type="button"
-            class="p-2 border border-neutral-500 rounded-lg"
+            class="p-2 border border-neutral-500 rounded-lg group cursor-pointer focus-ring"
             @click="emit('deleteLog', log)"
           >
-            <img src="@/assets/images/icon-delete.svg" alt="icon delete" class="w-4 h-4" />
+            <img
+              src="@/assets/images/icon-delete.svg"
+              alt="icon delete"
+              class="w-4 h-4 group-hover:hidden"
+            />
+            <img
+              src="@/assets/images/icon-delete-filled.svg"
+              alt="icon delete"
+              class="w-4 h-4 hidden group-hover:block"
+            />
           </button>
         </div>
       </div>

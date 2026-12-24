@@ -24,16 +24,16 @@ const emit = defineEmits<{ toggleFavorite: [base: string, quote: string] }>()
       <div
         v-for="fav in props.favorites"
         :key="fav.base + fav.quote"
-        class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
+        class="mb-3 border border-neutral-500 hover:border-neutral-300 active:border-lime-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
       >
         <div class="text-neutral-50 flex items-center gap-2.5">
           <h3 class="text-sm sm:text-base">{{ fav.base }} -> {{ fav.quote }}</h3>
         </div>
-        <div class="text-neutral-50 flex items-center gap-2.5">
-          <div>
+        <div class="text-neutral-50 flex items-center gap-3">
+          <div class="text-right">
             <h3 class="text-base">{{ formatRate(fav.rate) }}</h3>
             <p
-              class="text-[10px] sm:text-sm"
+              class="text-[10px]"
               :class="fav.percentChange >= 0 ? 'text-green-500' : 'text-red-500'"
             >
               {{ fav.percentChange >= 0 ? '▲' : '▼' }} {{ fav.percentChange.toFixed(2) }}%
@@ -41,7 +41,7 @@ const emit = defineEmits<{ toggleFavorite: [base: string, quote: string] }>()
           </div>
           <button
             type="button"
-            class="p-2 border border-lime-500 rounded-lg"
+            class="p-2 border border-lime-500 rounded-lg focus-ring focus:scale-110 hover:border-neutral-400 focus:border-0"
             @click="emit('toggleFavorite', fav.base, fav.quote)"
           >
             <img src="@/assets/images/icon-star-filled.svg" alt="icon star" class="w-4 h-4" />

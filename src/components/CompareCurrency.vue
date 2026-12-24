@@ -34,7 +34,7 @@ const isFavorite = (base: string, quote: string) =>
       <div
         v-for="currency in currencies.slice(0, 8)"
         :key="currency.code"
-        class="mb-3 border border-neutral-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
+        class="mb-3 border border-neutral-500 hover:border-neutral-300 active:border-lime-500 flex justify-between bg-neutral-600 w-full p-3 rounded-xl"
       >
         <div class="text-neutral-50 flex items-center gap-2.5">
           <img
@@ -58,9 +58,11 @@ const isFavorite = (base: string, quote: string) =>
           </div>
           <button
             type="button"
-            class="p-2 rounded-lg border"
+            class="p-2 rounded-lg border cursor-pointer hover:bg-neutral-500 hover:border-neutral-400 focus-ring focus:scale-110"
             :class="
-              isFavorite(fromCurrency, currency.code) ? 'border-lime-500' : 'border-neutral-500'
+              isFavorite(fromCurrency, currency.code)
+                ? 'border-lime-500 hover:border-neutral-400 focus:border-0'
+                : 'border-neutral-500'
             "
             @click="emit('toggleFavorite', props.fromCurrency, currency.code)"
             :aria-pressed="isFavorite(fromCurrency, currency.code)"

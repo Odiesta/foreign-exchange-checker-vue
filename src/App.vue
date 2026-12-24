@@ -226,8 +226,8 @@ const getDetailCount = (detail: string) => {
             <Tab as="template" v-for="detail in details" :key="detail" v-slot="{ selected }">
               <button
                 type="button"
-                class="px-4 py-3 border-b focus:outline-0 inline-flex items-center gap-1.5"
-                :class="selected ? 'border-lime-500' : 'border-neutral-500'"
+                class="px-4 py-3 border-b-2 focus:outline-0 inline-flex items-center gap-1.5 focus:outline-none focus:border-2 focus:rounded-xl cursor-pointer"
+                :class="selected ? 'border-lime-500' : 'border-neutral-600'"
               >
                 {{ detail }}
                 <span

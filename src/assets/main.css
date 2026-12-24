@@ -19,3 +19,7 @@
 
   --font-mono: 'JetBrains Mono', monospace;
 }
+
+@utility focus-ring {
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-4 focus-visible:ring-offset-neutral-600;
+}

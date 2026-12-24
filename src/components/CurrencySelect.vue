@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
 import getFlagUrl from '@/utils/getFlagUrl'
 import { popularCodes } from '@/data/popularCodes'
+import iconCheck from '@/assets/images/icon-check.svg'
 const model = defineModel<string>()
 const props = defineProps({
   currencies: Array<{ code: string; name: string; imageCode: string }>,
@@ -27,11 +28,17 @@ const handleSelectCurrency = (code: string, close: () => void) => {
   query.value = ''
   close()
 }
+
+const otherCurrencies = computed(() => {
+  return props.currencies?.filter((c: { code: string }) => !popularCodes.includes(c.code))
+})
 </script>
 
 <template>
-  <Popover class="bg-neutral-500 border border-neutral-400 p-2.5 rounded-xl shrink-0">
-    <PopoverButton class="text-neutral-50 flex items-center gap-2">
+  <Popover class="shrink-0">
+    <PopoverButton
+      class="text-neutral-50 flex items-center gap-2 bg-neutral-500 border border-neutral-400 p-2.5 rounded-xl hover:bg-neutral-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-4 focus-visible:ring-offset-neutral-600 cursor-pointer"
+    >
       <img
         :src="getFlagUrl(selectedCurrency?.imageCode || '')"
         :alt="selectedCurrency?.name || ''"
@@ -51,7 +58,7 @@ const handleSelectCurrency = (code: string, close: () => void) => {
         <input
           type="text"
           placeholder="Search currencies..."
-          class="text-neutral-50 border border-neutral-50 p-3.5 pl-9 w-full bg-transparent focus:outline-none rounded-lg"
+          class="text-neutral-50 border border-neutral-50 p-3.5 pl-9 w-full bg-transparent focus:outline-none rounded-lg focus-visible:border-lime-500"
           v-model="query"
         />
         <img
@@ -61,46 +68,72 @@ const handleSelectCurrency = (code: string, close: () => void) => {
         />
       </div>
       <div class="mt-3">
-        <p class="text-neutral-200 p-2 border-b border-neutral-500">POPULAR</p>
-        <div class="max-h-36 overflow-y-auto">
+        <div
+          class="p-2 border-b border-neutral-500 text-neutral-200 flex items-center justify-between"
+        >
+          <p class="">POPULAR</p>
+          <p>{{ popularCodes.length }}</p>
+        </div>
+        <div class="max-h-36 overflow-y-auto p-1">
           <button
             type="button"
             v-for="currency in filteredCurrencies.filter((currency) =>
               popularCodes.includes(currency.code),
             )"
             :key="currency.code"
-            class="text-neutral-50 flex items-center gap-3 px-2 py-3"
+            class="text-neutral-50 w-full flex items-center justify-between gap-3 px-2 py-3 hover:border-neutral-200 active:border-lime-500 border border-transparent rounded-lg focus:outline-none focus-visible:ring-1 focus-visible:ring-lime-500"
             @click="handleSelectCurrency(currency.code, close)"
           >
+            <div class="flex items-center gap-3">
+              <img
+                :src="getFlagUrl(currency.imageCode)"
+                :alt="currency.name"
+                class="w-5 h-5 rounded-full"
+              />
+              <p>{{ currency.code }}</p>
+              <p class="text-neutral-200">{{ currency.name }}</p>
+            </div>
             <img
-              :src="getFlagUrl(currency.imageCode)"
-              :alt="currency.name"
-              class="w-5 h-5 rounded-full"
+              v-if="currency.code === model"
+              :src="iconCheck"
+              alt="Selected"
+              class="w-4 h-4 ml-auto"
             />
-            <p>{{ currency.code }}</p>
-            <p class="text-neutral-200">{{ currency.name }}</p>
           </button>
         </div>
       </div>
       <div class="mt-3">
-        <p class="text-neutral-200 p-2 border-b border-neutral-500">OTHER CURRENCIES</p>
-        <div class="max-h-48 overflow-y-auto">
+        <div
+          class="p-2 border-b border-neutral-500 text-neutral-200 flex items-center justify-between"
+        >
+          <p class="">OTHER CURRENCIES</p>
+          <p>{{ otherCurrencies?.length }}</p>
+        </div>
+        <div class="max-h-48 overflow-y-auto p-1">
           <button
             type="button"
             v-for="currency in filteredCurrencies.filter(
               (currency) => !popularCodes.includes(currency.code),
             )"
             :key="currency.code"
-            class="text-neutral-50 flex items-center gap-3 px-2 py-3"
+            class="text-neutral-50 w-full flex items-center gap-3 px-2 py-3 hover:border-neutral-200 active:border-lime-500 border border-transparent rounded-lg focus:outline-none focus-visible:ring-1 focus-visible:ring-lime-500"
             @click="handleSelectCurrency(currency.code, close)"
           >
+            <div class="flex items-center gap-3">
+              <img
+                :src="getFlagUrl(currency.imageCode)"
+                :alt="currency.name"
+                class="w-5 h-5 rounded-full"
+              />
+              <p>{{ currency.code }}</p>
+              <p class="text-neutral-200">{{ currency.name }}</p>
+            </div>
             <img
-              :src="getFlagUrl(currency.imageCode)"
-              :alt="currency.name"
-              class="w-5 h-5 rounded-full"
+              v-if="currency.code === model"
+              :src="iconCheck"
+              alt="Selected"
+              class="w-4 h-4 ml-auto"
             />
-            <p>{{ currency.code }}</p>
-            <p class="text-neutral-200">{{ currency.name }}</p>
           </button>
         </div>
       </div>

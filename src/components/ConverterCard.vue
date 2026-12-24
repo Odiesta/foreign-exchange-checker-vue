@@ -5,6 +5,8 @@ import CurrencySelect from './CurrencySelect.vue'
 import starIcon from '@/assets/images/icon-star.svg'
 import starIconBlack from '@/assets/images/icon-star-black.svg'
 import formatRate from '@/utils/formatRate.ts'
+import CheckMark from '@/assets/images/icon-check.svg'
+import { onUnmounted, ref } from 'vue'
 
 const fromCurrency = defineModel<string>('fromCurrency', { required: true })
 const toCurrency = defineModel<string>('toCurrency', { required: true })
@@ -18,6 +20,20 @@ const swapCurrencies = () => {
   fromCurrency.value = toCurrency.value
   toCurrency.value = temp
 }
+
+const isLogged = ref(false)
+let resetTimer: number | undefined
+
+const handleLog = () => {
+  isLogged.value = true
+  emit('logConversion')
+  clearTimeout(resetTimer)
+  resetTimer = setTimeout(() => (isLogged.value = false), 1500)
+}
+
+onUnmounted(() => {
+  clearTimeout(resetTimer)
+})
 </script>
 
 <template>
@@ -27,19 +43,28 @@ const swapCurrencies = () => {
         class="relative bg-neutral-600 border-neutral-500 border p-4 rounded-2xl flex flex-col gap-5"
       >
         <p class="text-neutral-100">SEND</p>
-        <div class="flex justify-between items-center">
+        <div class="flex justify-between items-center gap-2">
           <CurrencyInput v-model="sendAmount" class="text-neutral-50" />
           <CurrencySelect v-model="fromCurrency" :currencies="currencies" />
         </div>
       </div>
 
-      <div
-        class="bg-neutral-600 border-neutral-500 border mx-auto flex items-center justify-center w-12 h-12 rounded-xl sm:shrink-0"
+      <button
+        type="button"
+        @click="swapCurrencies"
+        class="bg-neutral-600 border-neutral-500 border mx-auto flex items-center justify-center w-12 h-12 rounded-xl sm:shrink-0 hover:bg-neutral-500 hover:border-neutral-400 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-4 focus-visible:ring-offset-neutral-600"
       >
-        <button type="button" @click="swapCurrencies">
-          <img src="@/assets/images/icon-exchange-vertical.svg" alt="Swap currencies" />
-        </button>
-      </div>
+        <img
+          class="sm:hidden"
+          src="@/assets/images/icon-exchange-vertical.svg"
+          alt="Swap currencies"
+        />
+        <img
+          class="hidden sm:block"
+          src="@/assets/images/icon-exchange.svg"
+          alt="Swap currencies"
+        />
+      </button>
 
       <div
         class="relative bg-neutral-600 border-neutral-500 border p-4 rounded-2xl flex flex-col gap-5"
@@ -72,22 +97,35 @@ const swapCurrencies = () => {
       <div class="flex items-center justify-center gap-2 mt-4 sm:mt-0">
         <button
           type="button"
-          class="bg-lime-500 py-2 px-3 rounded-xl flex items-center gap-2"
+          class="py-2 px-3 rounded-xl flex items-center gap-2 cursor-pointer focus-ring disabled:bg-neutral-600 disabled:border-neutral-300 disabled:text-neutral-200 disabled:cursor-not-allowed group"
+          :class="
+            isFavorite
+              ? 'bg-lime-500 hover:opacity-80 hover:bg-lime-500 border-lime-500'
+              : 'bg-neutral-600 hover:bg-neutral-500 border-neutral-500 hover:border-neutral-400 text-neutral-50'
+          "
           @click="emit('toggleFavorite', fromCurrency, toCurrency)"
           :aria-pressed="isFavorite"
+          :disabled="fromCurrency === toCurrency"
         >
           <img
-            :src="isFavorite ? starIcon : starIconBlack"
+            :src="isFavorite ? starIconBlack : starIcon"
             alt="Add to favorites"
-            class="w-4 h-4"
-          />FAVORITED
+            class="w-4 h-4 group-disabled:grayscale group-disabled:opacity-50"
+          />{{ isFavorite ? 'FAVORITED' : 'FAVORITE' }}
         </button>
         <button
           type="button"
-          class="border border-lime-500 text-neutral-50 py-2 px-3 rounded-xl"
-          @click="emit('logConversion')"
+          class="border border-lime-500 text-neutral-50 py-2 px-3 rounded-xl focus-ring disabled:bg-neutral-700 disabled:border-neutral-300 disabled:text-neutral-200 disabled:cursor-not-allowed group"
+          :class="
+            isLogged
+              ? 'bg-lime-500 flex items-center gap-2 text-neutral-900 hover:bg-lime-500'
+              : 'bg-neutral-600 hover:bg-lime-800'
+          "
+          @click="handleLog"
+          :disabled="fromCurrency === toCurrency"
         >
-          LOG CONVERSION
+          <img v-if="isLogged" :src="CheckMark" alt="Check mark" class="w-4 h-4 brightness-0" />
+          {{ isLogged ? 'Logged' : 'LOG CONVERSION' }}
         </button>
       </div>
     </div>
