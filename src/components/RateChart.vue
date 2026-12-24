@@ -235,7 +235,9 @@ watch(stats, (newStats) => emit('statsUpdated', newStats), { immediate: true })
       <div class="text-xl font-semibold tracking-[0.14em] text-zinc-200">
         {{ props.base }}/{{ props.quotes }}
       </div>
-      <div class="whitespace-nowrap text-xs uppercase tracking-[0.08em] text-zinc-400">
+      <div
+        class="whitespace-nowrap text-[10px] sm:text-xs uppercase tracking-[0.08em] text-zinc-400"
+      >
         {{ latestRateText }}
       </div>
     </div>

@@ -20,6 +20,8 @@ const sendAmount = ref('1000')
 const toCurrency = ref('EUR')
 const receiveAmount = ref('900')
 
+const statusMessage = ref('')
+
 const currentRate = ref(1)
 const isLoading = ref(false)
 
@@ -63,7 +65,10 @@ onMounted(async () => {
 
 const details = ['HISTORY', 'COMPARE', 'FAVORITES', 'LOG'] as const
 
-const selectedDetail = useLocalStorage<string>('selectedDetail', details[0] ?? 'HISTORY')
+const selectedDetail = useLocalStorage<(typeof details)[number]>(
+  'selectedDetail',
+  details[0] ?? 'HISTORY',
+)
 
 const comparisonRates = ref<Record<string, number>>({})
 
@@ -80,6 +85,7 @@ const toggleFavorite = async (base: string, quote: string) => {
 
   if (idx !== -1) {
     favorites.value.splice(idx, 1)
+    statusMessage.value = `${base}/${quote} removed from favorites`
   } else {
     if (base === quote) {
       favorites.value.push({
@@ -88,6 +94,7 @@ const toggleFavorite = async (base: string, quote: string) => {
         rate: 1,
         percentChange: 0,
       })
+      statusMessage.value = `${base}/${quote} added to favorites`
       return
     }
 
@@ -103,6 +110,7 @@ const toggleFavorite = async (base: string, quote: string) => {
         rate: last,
         percentChange,
       })
+      statusMessage.value = `${base}/${quote} added to favorites`
     } catch (error) {
       console.error(error)
     }
@@ -133,6 +141,7 @@ const logConversions = () => {
     sendAmount: Number(sendAmount.value),
     receiveAmount: Number(receiveAmount.value),
   })
+  statusMessage.value = `Logged ${sendAmount.value} ${fromCurrency.value} to ${receiveAmount.value} ${toCurrency.value}`
 }
 
 watch(
@@ -270,6 +279,8 @@ const getDetailCount = (detail: string) => {
         @delete-log="deleteConversionLog"
         @clear-all="conversionLog = []"
       />
+
+      <p class="sr-only" aria-live="polite">{{ statusMessage }}</p>
     </main>
   </div>
 </template>
